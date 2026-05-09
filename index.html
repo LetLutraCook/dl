@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Duck Life Mobile Overlay</title>
+    <style>
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            width: 100%; 
+            height: 100%; 
+            overflow: hidden; 
+            background: #000; 
+        }
+        #game-container { 
+            width: 100vw; 
+            height: 100vh; 
+        }
+        #overlay-controls { 
+            position: absolute; 
+            bottom: 20px; 
+            left: 20px; 
+            z-index: 999; 
+            display: grid; 
+            grid-template-areas: 
+                ". up ."
+                "left . right"
+                ". down .";
+            grid-template-columns: repeat(3, 70px);
+            grid-template-rows: repeat(3, 70px);
+            gap: 10px;
+            pointer-events: none; 
+        }
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            pointer-events: auto; 
+            backdrop-filter: blur(4px);
+        }
+        .btn:active {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container"></div>
+    <div id="overlay-controls"></div>
+
+    <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+
+    <script>
+        window.RufflePlayer = window.RufflePlayer || {};
+        
+        window.addEventListener("load", () => {
+            const ruffle = window.RufflePlayer.newest();
+            const player = ruffle.createPlayer();
+            const container = document.getElementById("game-container");
+            container.appendChild(player);
+            player.load("duck-life.swf");
+            player.style.width = "100%";
+            player.style.height = "100%";
+
+            const keys = [
+                { id: "up", label: "▲", key: "ArrowUp", area: "up" },
+                { id: "left", label: "◀", key: "ArrowLeft", area: "left" },
+                { id: "down", label: "▼", key: "ArrowDown", area: "down" },
+                { id: "right", label: "▶", key: "ArrowRight", area: "right" }
+            ];
+
+            const overlay = document.getElementById("overlay-controls");
+
+            keys.forEach(data => {
+                const btn = document.createElement("div");
+                btn.className = "btn";
+                btn.style.gridArea = data.area;
+                btn.innerText = data.label;
+
+                const trigger = (type) => {
+                    window.dispatchEvent(new KeyboardEvent(type, {
+                        key: data.key,
+                        code: data.key,
+                        keyCode: (data.key === "ArrowUp" ? 38 : data.key === "ArrowDown" ? 40 : data.key === "ArrowLeft" ? 37 : 39),
+                        which: (data.key === "ArrowUp" ? 38 : data.key === "ArrowDown" ? 40 : data.key === "ArrowLeft" ? 37 : 39),
+                        bubbles: true,
+                        cancelable: true
+                    }));
+                };
+
+                btn.addEventListener("touchstart", (e) => { e.preventDefault(); trigger("keydown"); });
+                btn.addEventListener("touchend", (e) => { e.preventDefault(); trigger("keyup"); });
+                btn.addEventListener("mousedown", (e) => { e.preventDefault(); trigger("keydown"); });
+                btn.addEventListener("mouseup", (e) => { e.preventDefault(); trigger("keyup"); });
+
+                overlay.appendChild(btn);
+            });
+        });
+    </script>
+</body>
+</html>
